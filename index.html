@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>もちお育成所</title>
+<style>
+:root{--bg:#fff7ef;--card:#ffffff;--ink:#3b2f2a;--sub:#8a7a70;--line:#f0dfd0;--accent:#ff8a65;--mochi:#fff;--mochi-edge:#f3c9b5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1816;--card:#2a2320;--ink:#f6ece6;--sub:#b3a39a;--line:#42372f;--accent:#ff9b7a;--mochi:#f7efe9;--mochi-edge:#c79a86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1816;--card:#2a2320;--ink:#f6ece6;--sub:#b3a39a;--line:#42372f;--accent:#ff9b7a;--mochi:#f7efe9;--mochi-edge:#c79a86;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+.wrap{width:100%;max-width:460px}
+h1{font-size:20px;margin:4px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--sub);font-size:12px;margin-bottom:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px}
+.title{text-align:center;font-weight:700;color:var(--accent);font-size:14px;min-height:20px}
+.stage{position:relative;height:250px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.bubble{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px 12px;font-size:14px;width:88%;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center}
+#mochi{cursor:pointer;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent;margin-bottom:4px;transition:transform .2s}
+.idle{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04,.96)}}
+.boing{animation:boing .5s}
+@keyframes boing{0%{transform:scale(1)}25%{transform:scale(1.25,.72)}55%{transform:scale(.88,1.18)}100%{transform:scale(1)}}
+.spin{animation:spin .8s}
+@keyframes spin{to{transform:rotate(360deg) scale(1)}}
+.fl{position:absolute;font-size:26px;pointer-events:none;animation:up 1.3s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-130px) rotate(30deg)}}
+.bars{display:grid;gap:6px;margin-bottom:10px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px}
+.bar span{width:66px;color:var(--sub)}
+.bar i{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .4s}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;font-size:13px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 4px;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.94)}
+button:hover{border-color:var(--accent)}
+.log{font-size:12px;color:var(--sub);max-height:110px;overflow-y:auto}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}
+.foot button{padding:4px 10px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍡 もちお育成所</h1>
+  <div class="sub">正体不明のもち状生物。つついたりご飯をあげたりしてあげてね</div>
+  <div class="card">
+    <div class="title" id="title"></div>
+    <div class="stage" id="stage">
+      <div class="bubble" id="bubble">…………もち。</div>
+      <svg id="mochi" class="idle" width="210" height="170" viewBox="0 0 210 170" role="img" aria-label="もちお">
+        <ellipse cx="105" cy="160" rx="70" ry="7" fill="var(--line)"/>
+        <path d="M25 150 C10 90 50 20 105 20 C160 20 200 90 185 150 Z" fill="var(--mochi)" stroke="var(--mochi-edge)" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="55" cy="108" rx="14" ry="8" fill="#ff8a65" opacity=".28"/>
+        <ellipse cx="155" cy="108" rx="14" ry="8" fill="#ff8a65" opacity=".28"/>
+        <g id="eyes"></g>
+        <g id="mouth"></g>
+      </svg>
+    </div>
+  </div>
+  <div class="card">
+    <div class="bars">
+      <div class="bar"><span>ごきげん</span><i><b id="b-mood"></b></i></div>
+      <div class="bar"><span>おなか</span><i><b id="b-food"></b></i></div>
+      <div class="bar"><span>謎度</span><i><b id="b-myst"></b></i></div>
+    </div>
+    <div class="btns">
+      <button data-a="poke">👆 つつく</button>
+      <button data-a="feed">🍙 ごはん</button>
+      <button data-a="praise">👏 ほめる</button>
+      <button data-a="scold">📢 説教する</button>
+      <button data-a="sleep">🌙 寝かせる</button>
+      <button data-a="dance">💃 踊らせる</button>
+    </div>
+  </div>
+  <div class="card log" id="log"></div>
+  <div class="foot"><span id="count">つついた回数: 0</span><button id="theme">🌓 表示切替</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S={mood:60,food:60,myst:0,pokes:0};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=v=>Math.max(0,Math.min(100,v));
+const foods=[["福神漬け","カレーがないのに福神漬けだけ食べた。主役の自覚がある。"],["月曜日の朝","ぐにゃ…と顔が曇った。おなかは満たされた。"],["領収書","宛名は「上様」で飲み込んだ。経費で落ちる気がする。"],["Wi-Fiの電波","目が一瞬ネットワークの形になった。"],["ため息","ふー…と吸い込んで少しやる気が出た。"],["座布団","「ふかふか…同族…」と涙ぐんでいる。"],["焼きのり","巻かれて海苔巻きになった。本人は満足げ。"],["未読メール","999件ぶん食べて胃もたれ中。"],["たこ焼きの8個目","一個多かった。一個だけ余計に幸せ。"],["ダジャレ","「布団がふっとんだ」で一回転した。"],["きなこ","自分で自分にかけて、完成した。"]];
+const pokes=["もちっ","ぷにっ","ふにゃ〜","やめるもち、でも続けるもち","そこはおへそ…ではなく全身","つつくたびに謎が深まる","弾力検定1級です","ぽよんぽよん","んもち！？"];
+const praises=["えっへん。自己肯定感がもちもちに","もっと言って、あと3回","照れて餅つき大会が始まった","ほめられて少し角が生えた(気のせい)"];
+const scolds=["「すみません…伸びます…」と伸びた","正座しようとしたが足がなかった","反省のかたちとして平たくなった","右から左に聞き流した。もち肌だけに","逆に説教し返された。説得力がある"];
+const sleeps=["ぐう…もち…ぐう…","夢で巨大な大福に追われている","寝返りで床に貼りついた","zzz…ぼたもち…zzz…"];
+const idle=["暇なのでミカンになる練習中","きょうも世界はまるい","あなたの肩にいつか乗りたい","お餅としての人生について考え中","哲学：あんこは内にあるのか外にあるのか","さっき自分のこと忘れてた"];
+const titles=[[0,"ただのもち"],[15,"ちょっとフシギなもち"],[35,"そこそこ謎もち"],[55,"もち界の哲学者"],[75,"もち神(自称)"],[95,"宇宙もちお ★概念に到達★"]];
+function eyes(kind){
+  const e=$("eyes");
+  if(kind==="sleep")e.innerHTML='<path d="M65 80 q12 10 24 0M121 80 q12 10 24 0" stroke="#3b2f2a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  else if(kind==="happy")e.innerHTML='<path d="M65 84 q12 -16 24 0M121 84 q12 -16 24 0" stroke="#3b2f2a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  else if(kind==="spiral")e.innerHTML='<g stroke="#3b2f2a" stroke-width="3" fill="none"><path d="M77 78 m-9 0 a9 9 0 1 1 9 9 a5 5 0 1 1 -5 -5"/><path d="M133 78 m-9 0 a9 9 0 1 1 9 9 a5 5 0 1 1 -5 -5"/></g>';
+  else e.innerHTML='<g id="ey"><ellipse cx="77" cy="80" rx="8" ry="10" fill="#3b2f2a"/><ellipse cx="133" cy="80" rx="8" ry="10" fill="#3b2f2a"/><circle cx="80" cy="76" r="3" fill="#fff"/><circle cx="136" cy="76" r="3" fill="#fff"/></g>';
+}
+function mouth(kind){
+  const m=$("mouth");
+  const p={smile:'M90 102 q15 14 30 0',flat:'M92 106 h26',sad:'M90 110 q15 -12 30 0',o:'M105 100 a7 8 0 1 0 .1 0'};
+  m.innerHTML='<path d="'+p[kind]+'" stroke="#3b2f2a" stroke-width="4" fill="'+(kind==="o"?"#c9604a":"none")+'" stroke-linecap="round"/>';
+}
+function face(over){
+  let k=over;
+  if(!k){ if(S.mood>66)k="happy"; else if(S.mood<25)k="sad"; else k="normal"; }
+  if(k==="sleep"){eyes("sleep");mouth("flat");}
+  else if(k==="happy"){eyes("happy");mouth("smile");}
+  else if(k==="sad"){eyes("normal");mouth("sad");}
+  else if(k==="spiral"){eyes("spiral");mouth("o");}
+  else if(k==="o"){eyes("normal");mouth("o");}
+  else {eyes("normal");mouth(S.mood>45?"smile":"flat");}
+}
+function say(t){ $("bubble").textContent=t; const d=document.createElement("div"); d.textContent="・"+t; const l=$("log"); l.prepend(d); while(l.children.length>30)l.lastChild.remove(); }
+function anim(c){ const m=$("mochi"); m.classList.remove("idle","boing","spin"); void m.getBoundingClientRect(); m.classList.add(c); if(c!=="idle")setTimeout(()=>{m.classList.remove(c);m.classList.add("idle")},850); }
+function fly(e){ const s=$("stage"); for(let i=0;i<4;i++){ const f=document.createElement("div"); f.className="fl"; f.textContent=e; f.style.left=(30+Math.random()*40)+"%"; f.style.bottom=(60+Math.random()*60)+"px"; f.style.animationDelay=(i*0.12)+"s"; s.appendChild(f); setTimeout(()=>f.remove(),1700);} }
+function render(){
+  $("b-mood").style.width=S.mood+"%"; $("b-food").style.width=S.food+"%"; $("b-myst").style.width=S.myst+"%";
+  let t=titles[0][1]; for(const x of titles) if(S.myst>=x[0]) t=x[1];
+  $("title").textContent="称号: "+t; $("count").textContent="つついた回数: "+S.pokes;
+}
+const act={
+  poke(){S.pokes++;S.mood=clamp(S.mood+(Math.random()<.3?-6:3));S.myst=clamp(S.myst+1);anim("boing");face("o");say(S.pokes%10===0?"つつき"+S.pokes+"回目。記念にもちが少し増えた":rnd(pokes));fly("✨");},
+  feed(){const f=rnd(foods);S.food=clamp(S.food+22);S.mood=clamp(S.mood+5);S.myst=clamp(S.myst+4);anim("boing");face("happy");say("【"+f[0]+"】"+f[1]);fly("🍙");},
+  praise(){S.mood=clamp(S.mood+14);anim("boing");face("happy");say(rnd(praises));fly("💖");},
+  scold(){S.mood=clamp(S.mood-12);S.myst=clamp(S.myst+3);anim("boing");face("sad");say(rnd(scolds));fly("💦");},
+  sleep(){S.mood=clamp(S.mood+6);S.food=clamp(S.food-6);face("sleep");say(rnd(sleeps));fly("💤");setTimeout(()=>face(),2200);},
+  dance(){S.mood=clamp(S.mood+8);S.food=clamp(S.food-10);S.myst=clamp(S.myst+6);anim("spin");face("spiral");say("くるくる…もち踊り(ぜんぜん上手じゃない)");fly("🎵");setTimeout(()=>face(),1000);}
+};
+document.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{act[b.dataset.a]();render();if(b.dataset.a!=="sleep"&&b.dataset.a!=="dance")setTimeout(()=>face(),900);}));
+$("mochi").addEventListener("click",()=>{act.poke();render();setTimeout(()=>face(),900);});
+$("theme").addEventListener("click",()=>{const r=document.documentElement;const dark=getComputedStyle(r).getPropertyValue("--bg").trim()==="#1d1816";r.setAttribute("data-theme",dark?"light":"dark");});
+setInterval(()=>{S.food=clamp(S.food-2);S.mood=clamp(S.mood-(S.food<20?3:1));if(S.food<20)say("おなかすいた。福神漬けでもいいよ");else if(Math.random()<.4)say(rnd(idle));face();render();},6000);
+face();render();
+</script>
+</body>
+</html>
